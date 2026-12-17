@@ -1,7 +1,10 @@
-STATUS: DEPLOY_BLOCKED / NOT VERIFIED
-URL: NOT VERIFIED
-VERIFIED_WITHOUT_LOGIN: NO
+STATUS: ACTIVE / VERIFIED
+URL: https://sulthon-mcu1.github.io/K04-Pemantauan-dan-Distribusi-Air-Bersih/
+VERIFIED_WITHOUT_LOGIN: YES
 LOCAL_DEMO: web/index.html
 PAGES_COPY: docs/index.html
-REASON: Belum ada persetujuan eksplisit untuk mempublikasikan repository dan mengaktifkan GitHub Pages. Tidak ada commit, push, perubahan visibility, atau deployment yang dijalankan. URL tidak dibuat atau ditebak.
-NEXT_ACTION: Setelah persetujuan eksplisit dan audit ulang, lakukan commit/push, aktifkan Pages dari folder /docs jika berwenang, tunggu deployment, lalu uji URL tanpa login dan tulis URL nyata di file ini.
+SOURCE: GitHub Pages from branch main, folder /docs
+DEPLOY_COMMIT: 30339b0f99046b6b4dfcde424edb3541a744a9e7
+VERIFIED_AT: 2026-12-17
+BUKTI: curl -L tanpa login → index.html HTTP 200 (7168 byte), style.css HTTP 200 (3571 byte), app.js HTTP 200 (26542 byte); judul halaman “K04 — Demo Pemantauan & Distribusi Air Bersih”.
+CATATAN: Demo web statis; C++17 tetap implementasi algoritma utama yang diuji di Codespaces.

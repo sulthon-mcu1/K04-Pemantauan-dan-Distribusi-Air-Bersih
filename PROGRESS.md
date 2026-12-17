@@ -273,10 +273,12 @@
 
 ## Status publikasi
 
-- `PUBLISH_BLOCKED` — belum ada persetujuan eksplisit untuk mempublikasikan repository secara publik; belum ada commit/push; visibility tidak diubah.
-- `DEPLOY_BLOCKED` — GitHub Pages belum diaktifkan/diverifikasi; akun CLI aktif (`omenzz1101-eng`) perlu dipastikan memiliki kewenangan pada remote `sulthon-mcu1/K04-Pemantauan-dan-Distribusi-Air-Bersih`.
-- `WEB_DEMO_URL.txt` — dibuat dengan status `DEPLOY_BLOCKED / NOT VERIFIED`; tidak ada URL palsu.
-- `AUTH` — `gh auth status` berhasil; token hanya masked dan tidak dicatat.
+- `PUBLISH_OK` — persetujuan eksplisit diberikan pengguna; audit secret POLICY PASS (0 pola token/kunci/kredensial, 0 nama file sensitif); repository sudah `PUBLIC`, default branch `main`, izin penulis WRITE.
+- `COMMIT_PUSH_OK` — commit `30339b0` (“Tambah dokumentasi akhir, demo web, dan validasi parity”) berhasil di-push ke `origin/main`; tidak ada force-push.
+- `DEPLOY_OK` — GitHub Pages aktif dari `main` folder `/docs`; build terakhir status `built` untuk commit `30339b0f99046b6b4dfcde424edb3541a744a9e7`; `error=null`.
+- `URL_VERIFIED` — `https://sulthon-mcu1.github.io/K04-Pemantauan-dan-Distribusi-Air-Bersih/` diuji tanpa login: `index.html` HTTP 200/7168 byte, `style.css` HTTP 200/3571 byte, `app.js` HTTP 200/26542 byte; judul sesuai demo K04. `WEB_DEMO_URL.txt` diperbarui menjadi `ACTIVE / VERIFIED`.
+- `AUTH` — `gh auth status` berhasil; token hanya masked, tidak dicatat di repository.
+- Catatan: GitHub Pages menyajikan file statis; C++17 tetap implementasi utama. Render Mermaid dan uji klik browser nyata tetap `NOT RUN`.
 
 ## Server demo web lokal (Codespaces) — 2026-12-17
 

@@ -55,6 +55,7 @@ RecordStatus validateCandidate(Candidate& candidate, std::string& reason) {
     if (!missing.empty()) {
         candidate.status = RecordStatus::DATA_INCOMPLETE;
         candidate.alasanStatus = "field tidak diketahui/kosong: " + missing;
+        reason = candidate.alasanStatus;
         return candidate.status;
     }
 
@@ -97,10 +98,12 @@ RecordStatus validateCandidate(Candidate& candidate, std::string& reason) {
     if (!invalid.empty()) {
         candidate.status = RecordStatus::INVALID;
         candidate.alasanStatus = invalid;
+        reason = candidate.alasanStatus;
         return candidate.status;
     }
 
     candidate.status = RecordStatus::VALID;
     candidate.alasanStatus.clear();
+    reason.clear();
     return candidate.status;
 }

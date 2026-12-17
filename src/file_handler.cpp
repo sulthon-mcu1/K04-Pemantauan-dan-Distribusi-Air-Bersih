@@ -26,6 +26,31 @@ std::string formatNumber(double value) {
     return out.str();
 }
 
+std::string escapeCsv(const std::string& value) {
+    bool needsQuotes = false;
+    for (std::size_t i = 0; i < value.size(); ++i) {
+        const char ch = value[i];
+        if (ch == ',' || ch == '"' || ch == '\n' || ch == '\r') {
+            needsQuotes = true;
+            break;
+        }
+    }
+    if (!needsQuotes) {
+        return value;
+    }
+    std::string out;
+    out.push_back('"');
+    for (std::size_t i = 0; i < value.size(); ++i) {
+        const char ch = value[i];
+        if (ch == '"') {
+            out.push_back('"');
+        }
+        out.push_back(ch);
+    }
+    out.push_back('"');
+    return out;
+}
+
 void swapLists(CandidateList& a, CandidateList& b) {
     Node* head = a.head;
     Node* tail = a.tail;
@@ -58,11 +83,11 @@ SaveSummary saveListToCsv(const std::string& path, const CandidateList& list, st
     Node* current = list.head;
     while (current != nullptr) {
         const Candidate& c = current->data;
-        out << c.kode << ',' << c.wilayah << ',' << c.skenario << ','
+        out << escapeCsv(c.kode) << ',' << escapeCsv(c.wilayah) << ',' << escapeCsv(c.skenario) << ','
             << formatNumber(c.volume) << ',' << formatNumber(c.kualitas) << ','
             << formatNumber(c.kontinuitas) << ',' << formatNumber(c.kebutuhan) << ','
             << formatNumber(computeDefisit(c.kebutuhan, c.volume)) << ','
-            << formatNumber(c.jarak) << ',' << statusToString(c.status)
+            << formatNumber(c.jarak) << ',' << escapeCsv(statusToString(c.status))
             << ",SYNTHETIC,42\n";
         ++summary.written;
         current = current->next;
@@ -80,9 +105,18 @@ LoadSummary loadListReplacing(const std::string& path, CandidateList& list, std:
     CandidateList fresh;
     LoadSummary summary = loadCsvIntoList(path, fresh, log);
     if (!summary.fileOpened || !summary.headerValid || summary.loaded == 0) {
-        if (summary.fileOpened && summary.loaded == 0) {
+        if (summary.fileOpened && summary.headerValid && summary.loaded == 0 && summary.errors == 0) {
+            log << "Muat dibatalkan; file tidak memiliki record data.\n";
+        } else if (summary.fileOpened && summary.loaded == 0) {
             log << "Muat dibatalkan; tidak ada record yang dimuat.\n";
         }
+        log << "Dataset aktif tidak diganti.\n";
+        return summary;
+    }
+    if (summary.errors > 0) {
+        log << "Muat dibatalkan; ditemukan " << summary.errors
+            << " baris/record bermasalah. Perbaiki file sebelum mengganti dataset aktif.\n";
+        log << "Dataset aktif tidak diganti (transaksional: semua record harus valid untuk dimuat).\n";
         return summary;
     }
     swapLists(list, fresh);

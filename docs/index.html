@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>K04 — Demo Pemantauan & Distribusi Air Bersih</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">UAS Algoritma Pemrograman — K04 (Data sintetis/fiktif)</p>
+    <h1>Pemantauan dan Distribusi Air Bersih</h1>
+    <p class="lead">Demo web statis (HTML/CSS/JS) yang mencerminkan logika C++17. Bukan backend C++, bukan eksekusi binary C++, bukan hasil laboratorium/standar air minum.</p>
+    <div class="notice">
+      <strong>Batasan:</strong> GitHub Pages hanya file statis. Implementasi algoritma utama & pengujian utama ada di program C++17 (<code>src/</code>) yang dijalankan di Codespaces. Skor/ranking hanya untuk record <code>VALID</code>.
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="cards">
+      <div class="card"><div class="label">Total record</div><div id="sumTotal" class="value">0</div></div>
+      <div class="card good"><div class="label">VALID</div><div id="sumValid" class="value">0</div></div>
+      <div class="card warn"><div class="label">DATA_INCOMPLETE</div><div id="sumIncomplete" class="value">0</div></div>
+      <div class="card bad"><div class="label">INVALID</div><div id="sumInvalid" class="value">0</div></div>
+    </section>
+
+    <section class="panel">
+      <h2>Kontrol</h2>
+      <div class="actions">
+        <button id="btnCompute" class="primary">Hitung skor M1/M2/S</button>
+        <button id="btnReset">Reset 30 data awal</button>
+        <button id="btnExport">Ekspor CSV (lokal)</button>
+      </div>
+      <p id="statusMsg" class="status ok">Memuat...</p>
+      <p class="muted">Aksi terakhir: <span id="lastAction">-</span></p>
+      <div class="formula">
+        <div><strong>Formula:</strong> <code>S = 0.50*M1 + 0.50*M2</code></div>
+        <div><strong>M1 (Pemantauan):</strong> Volume 40% (BENEFIT) + Kualitas simulasi 35% (BENEFIT) + Kontinuitas 25% (BENEFIT)</div>
+        <div><strong>M2 (Distribusi):</strong> Kebutuhan 45% (URGENCY) + Defisit 30% (URGENCY) + Jarak 25% (COST)</div>
+        <div><strong>Normalisasi:</strong> min-maks per indikator, per skenario, hanya antar record VALID. Jika <code>max==min</code> → skor 50. Defisit = <code>max(0, kebutuhan-volume)</code>.</div>
+      </div>
+    </section>
+
+    <section class="panel grid2">
+      <div>
+        <h2>Tambah / Ubah record (validasi)</h2>
+        <p class="muted">Kosongkan angka untuk simulasi <code>DATA_INCOMPLETE</code>. Nilai di luar rentang menjadi <code>INVALID</code>. Hanya VALID dihitung/diranking.</p>
+        <div class="form">
+          <label>Kode<input id="fKode" placeholder="K04-031"></label>
+          <label>Wilayah fiktif<input id="fWilayah" placeholder="Wilayah Fiktif 031"></label>
+          <label>Skenario
+            <select id="fSkenario">
+              <option value="Perkotaan Fiktif">Perkotaan Fiktif</option>
+              <option value="Pinggiran Fiktif">Pinggiran Fiktif</option>
+              <option value="Perdesaan Fiktif">Perdesaan Fiktif</option>
+            </select>
+          </label>
+          <label>Volume (liter/hari)<input id="fVolume" type="number" step="0.01" placeholder="0-1000000"></label>
+          <label>Kualitas simulasi (0-100)<input id="fKualitas" type="number" step="0.01" placeholder="0-100"></label>
+          <label>Kontinuitas (jam/hari)<input id="fKontinuitas" type="number" step="0.01" placeholder="0-24"></label>
+          <label>Kebutuhan (liter/hari)<input id="fKebutuhan" type="number" step="0.01" placeholder="0-1000000"></label>
+          <label>Jarak distribusi (km)<input id="fJarak" type="number" step="0.01" placeholder="0-1000"></label>
+        </div>
+        <div class="actions">
+          <button id="btnSave" class="primary">Tambah / Ubah</button>
+          <button id="btnDelete" class="danger">Hapus by kode</button>
+        </div>
+      </div>
+      <div>
+        <h2>Cari (Linear Search)</h2>
+        <p class="muted">Pencarian kode menggunakan linear search (scan berurutan), mencerminkan C++17.</p>
+        <div class="form form-compact">
+          <label>Cari kode<input id="qKode" placeholder="K04-015"></label>
+        </div>
+        <div class="actions"><button id="btnSearchKode">Cari kode</button></div>
+        <hr>
+        <h3>Filter tampilan</h3>
+        <div class="form form-compact">
+          <label>Filter teks (kode/wilayah)<input id="q" placeholder="K04-001 / Wilayah Fiktif 029"></label>
+          <label>Skenario
+            <select id="filterSkenario">
+              <option value="">(semua)</option>
+              <option value="Perkotaan Fiktif">Perkotaan Fiktif</option>
+              <option value="Pinggiran Fiktif">Pinggiran Fiktif</option>
+              <option value="Perdesaan Fiktif">Perdesaan Fiktif</option>
+            </select>
+          </label>
+          <label>Status
+            <select id="filterStatus">
+              <option value="">(semua)</option>
+              <option value="VALID">VALID</option>
+              <option value="DATA_INCOMPLETE">DATA_INCOMPLETE</option>
+              <option value="INVALID">INVALID</option>
+            </select>
+          </label>
+          <label>Urutkan (Selection Sort manual)
+            <select id="sortKey">
+              <option value="skor_akhir">S akhir menurun (ranking)</option>
+              <option value="m1">M1 menurun</option>
+              <option value="volume">Volume menurun</option>
+              <option value="kode">Kode menaik</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Data (30 record sintetis)</h2>
+      <p class="muted" id="tableCount">0 baris ditampilkan</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Kode</th><th>Wilayah</th><th>Skenario</th>
+              <th>Volume</th><th>Kualitas</th><th>Kontinuitas</th>
+              <th>Kebutuhan</th><th>Defisit</th><th>Jarak</th>
+              <th>Status</th><th>M1 / M2 / S</th><th>Alasan</th>
+            </tr>
+          </thead>
+          <tbody id="dataBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Ranking (hanya VALID)</h2>
+      <p class="muted">Urutan: S menurun, tie M1 menurun, lalu kode menaik. Record DATA_INCOMPLETE/INVALID dikeluarkan dari ranking.</p>
+      <div id="rankingBox"></div>
+    </section>
+
+    <section class="panel small">
+      <h2>Catatan audit</h2>
+      <ul>
+        <li>Data sintetis fiktif (seed 42). Bukan data nyata, bukan hasil uji laboratorium, bukan standar air minum.</li>
+        <li>Demo ini tidak memakai backend, database, API key, atau layanan berbayar.</li>
+        <li>Untuk audit algoritma (sorting/searching/pointer/linked list/stack/call stack) dan pengujian utama, jalankan program C++17 di Codespaces (lihat README).</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">K04 — Pemantauan dan Distribusi Air Bersih. Demo statis untuk UAS.</footer>
+  <script src="app.js"></script>
+</body>
+</html>

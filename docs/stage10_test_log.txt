@@ -1,0 +1,39 @@
+Tahap 10 — Pengujian fungsional dan algoritma
+Tanggal: 2026-12-17
+
+Perintah (clean build, C++17, -Wall -Wextra -pedantic):
+1) g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp src/action_stack.cpp src/console_input.cpp src/file_handler.cpp src/report.cpp -o /tmp/stage10/app
+   Hasil: BUILD_APP_OK (exit 0, tanpa warning/error)
+
+2) g++ -std=c++17 -Wall -Wextra -pedantic tests/test_linked_list.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp -o /tmp/stage10/test_linked_list && /tmp/stage10/test_linked_list
+   Hasil: Ringkasan test: PASS=92 FAIL=0
+
+3) g++ -std=c++17 -Wall -Wextra -pedantic tests/test_sort_search_trace.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp -o /tmp/stage10/test_sort_search_trace && /tmp/stage10/test_sort_search_trace
+   Hasil: Ringkasan test: PASS=34 FAIL=0
+
+4) g++ -std=c++17 -Wall -Wextra -pedantic tests/test_m1.cpp src/m1.cpp src/scoring.cpp src/validation.cpp src/linked_list.cpp src/data_loader.cpp src/algorithms.cpp -o /tmp/stage10/test_m1 && /tmp/stage10/test_m1
+   Hasil: Ringkasan test M1: PASS=46 FAIL=0
+
+5) g++ -std=c++17 -Wall -Wextra -pedantic tests/test_m2.cpp src/m1.cpp src/m2.cpp src/scoring.cpp src/validation.cpp src/linked_list.cpp src/data_loader.cpp src/algorithms.cpp -o /tmp/stage10/test_m2 && /tmp/stage10/test_m2
+   Hasil: Ringkasan test M2: PASS=54 FAIL=0
+
+6) g++ -std=c++17 -Wall -Wextra -pedantic tests/test_final_integration.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp src/action_stack.cpp src/console_input.cpp src/file_handler.cpp src/report.cpp -o /tmp/stage10/test_final_integration && /tmp/stage10/test_final_integration
+   Hasil: Ringkasan test integrasi akhir: PASS=40 FAIL=0
+
+7) ASan/UBSan (integrasi):
+   g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g tests/test_final_integration.cpp ... src/report.cpp -o /tmp/stage10/test_final_integration_asan && ASAN_OPTIONS=detect_leaks=1 /tmp/stage10/test_final_integration_asan
+   Hasil: Ringkasan test integrasi akhir: PASS=40 FAIL=0 (exit 0, tanpa leak/UB)
+
+8) Pemeriksaan dataset (Python, read-only):
+   rows=30, unique_ids=True(30), statuses=['VALID'], origins=['SYNTHETIC'], seeds=['42'], scenarios=['Perdesaan Fiktif','Perkotaan Fiktif','Pinggiran Fiktif'], range_or_relation_bad=0, exact_duplicate_rows=1 (K04-029/K04-030 tie sengaja).
+
+9) Kasus terarah tahap 10 (/tmp/stage10_cases.cpp, harness lokal sementara; compile+run):
+   Cakupan: batas bawah/atas valid, out-of-range INVALID+alasan, missing/NA DATA_INCOMPLETE+alasan, skenario tak dikenal INVALID, duplikat/cari-tidak-ada/hapus-tidak-ada/update-tidak-ada, fixture loader bad rows, ranking 30 VALID urut S menurun, tie-break K04-029 sebelum K04-030, search ada/tidak ada.
+   Hasil: PASS=16 FAIL=0 (setelah perbaikan D10-01)
+
+Defect ditemukan & diperbaiki (tanpa ubah formula/bobot):
+- D10-01: validateCandidate() mengosongkan parameter reason (alasan hanya di candidate.alasanStatus) sehingga menu tambah/ubah bisa menampilkan alasan kosong. Perbaikan: src/validation.cpp mengisi reason pada cabang DATA_INCOMPLETE/INVALID dan clear pada VALID. Verifikasi ulang: build app OK, test_final_integration PASS=40 FAIL=0, kasus terarah PASS=16 FAIL=0.
+
+Tidak dijalankan (NOT RUN):
+- Demo web/parity browser (folder web/ belum ada; tahap 12). Tidak ada klaim PASS.
+- Rubrik kategori skor/ordinal selain skenario belum disetujui workbook (asumsi terbuka).

@@ -38,11 +38,14 @@ InputResult readDoubleValue(std::istream& in, double& value) {
 
 InputResult readLineValue(std::istream& in, std::string& value) {
     const int next = in.peek();
-    if (next != '\n' && next != '\r' && next != std::char_traits<char>::eof()) {
-        in.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    if (next == std::char_traits<char>::eof()) {
+        return InputResult::END;
     }
     if (next == '\n' || next == '\r') {
-        in.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        in.get();
+        if (next == '\r' && in.peek() == '\n') {
+            in.get();
+        }
     }
     if (!std::getline(in, value)) {
         if (in.eof()) {

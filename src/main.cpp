@@ -57,14 +57,14 @@ InputResult readCandidateFields(Candidate& candidate, bool includeKode) {
         }
     }
     std::cout << "Wilayah fiktif: ";
-    result = readToken(std::cin, candidate.wilayah);
+    result = readLineValue(std::cin, candidate.wilayah);
     if (result != InputResult::OK) return result;
     if (isBlank(candidate.wilayah)) {
         std::cout << "Wilayah tidak boleh kosong.\n";
         return InputResult::INVALID;
     }
-    std::cout << "Skenario fiktif: ";
-    result = readToken(std::cin, candidate.skenario);
+    std::cout << "Skenario fiktif (Perkotaan Fiktif/Pinggiran Fiktif/Perdesaan Fiktif): ";
+    result = readLineValue(std::cin, candidate.skenario);
     if (result != InputResult::OK) return result;
     if (isBlank(candidate.skenario)) {
         std::cout << "Skenario tidak boleh kosong.\n";
@@ -293,7 +293,7 @@ int main() {
             std::ostringstream log;
             LoadSummary summary = loadListReplacing(savePath, list, log);
             std::cout << log.str();
-            if (summary.fileOpened && summary.headerValid && summary.loaded > 0) {
+            if (summary.fileOpened && summary.headerValid && summary.loaded > 0 && summary.errors == 0) {
                 std::cout << "Muat BERHASIL: " << savePath
                           << " | dimuat=" << summary.loaded
                           << " | VALID=" << summary.validCount

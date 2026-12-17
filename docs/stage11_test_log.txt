@@ -1,0 +1,33 @@
+Tahap 11 — Validasi data, statistik, dan sensitivitas
+Tanggal: 2026-12-17
+
+Perintah:
+1) g++ -std=c++17 -Wall -Wextra -pedantic tools/validate_data.cpp src/data_loader.cpp src/linked_list.cpp src/validation.cpp src/m1.cpp src/m2.cpp src/scoring.cpp -o /tmp/validate_data
+   Hasil: BUILD_OK (exit 0). (Satu warning -Wmisleading-indentation diperbaiki, rebuild bersih.)
+
+2) /tmp/validate_data data/dataset_synthetic.csv
+   Exit: 0
+   Ringkasan hasil aktual:
+   - Header match: YES (12 kolom). Data rows: 30.
+   - Unique IDs: 30 (duplikat=0). Status: VALID=30. Origin SYNTHETIC, seed 42.
+   - Skenario: Perdesaan Fiktif=9, Perkotaan Fiktif=12, Pinggiran Fiktif=9.
+   - Checks: colBad=0 typeBad=0 rangeBad=0 catBad=0 statusBad=0 originBad=0 seedBad=0 defisitBad=0.
+   - Loader: loaded=30 errors=0 valid=30 incomplete=0 invalid=0. calculateM1: OK. calculateM2: OK.
+   - Statistik deskriptif (min/max/mean/median) dihitung untuk volume,kualitas,kontinuitas,kebutuhan,defisit,jarak + skor indikator + M1/M2/S.
+   - Outlier IQR (deskriptif): kualitas=1, kebutuhan=1, defisit=4, jarak=3, volume=0, kontinuitas=0.
+   - Relasi sintetis: Pearson(defisit, max(0,kebutuhan-volume))=1.000000; Pearson(defisit,kebutuhan)=0.153828; Pearson(defisit,volume)=-0.618219 (karakteristik sintetis, bukan bukti empiris/kausal).
+   - Normalisasi per skenario (VALID only): 6 indikator x 3 skenario diperiksa; constant-indicator cases (max==min)=0; guard pembagian nol ada (normalizeMinMax -> 50).
+   - Ranking baseline top5: K04-023 67.40, K04-014 65.81, K04-022 63.04, K04-004 59.03, K04-020 57.69.
+   - WHAT-IF sensitivitas (baseline tidak diubah):
+     WI-A (M2/kebutuhan-defisit lebih dominan, Final 0.40/0.60): top5 K04-023,K04-014,K04-011,K04-015,K04-022; rank changes unchanged=5 up=11 down=14 max_abs_move=15 (K04-005).
+     WI-B (M1/kualitas-kontinuitas lebih dominan, Final 0.60/0.40): top5 K04-023,K04-022,K04-014,K04-004,K04-003; rank changes unchanged=6 up=12 down=12 max_abs_move=9 (K04-015).
+   - RESULT: PASS (FAIL=0).
+
+Artefak:
+- tools/validate_data.cpp (validator+statistik+sensitivitas, C++17)
+- docs/validation_report.md (laporan)
+- docs/stage11_test_log.txt (log ini)
+
+Catatan batas:
+- Tidak ada klaim validitas empiris/fairness/diagnosis/keamanan/standar profesional; data simulasi sintetis.
+- Bobot baseline tidak diubah.

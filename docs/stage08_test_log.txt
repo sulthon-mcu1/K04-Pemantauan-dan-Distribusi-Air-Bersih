@@ -1,0 +1,41 @@
+Tahap 08 — Integrasi menu, ranking, dan uji end-to-end
+Tanggal: 2026-12-17
+
+Perintah:
+1) g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp src/action_stack.cpp src/console_input.cpp src/file_handler.cpp src/report.cpp -o /tmp/app_k04
+Hasil: COMPILE_OK (exit 0, tanpa warning/error)
+
+2) g++ -std=c++17 -Wall -Wextra -pedantic tests/test_final_integration.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp src/action_stack.cpp src/console_input.cpp src/file_handler.cpp src/report.cpp -o /tmp/test_final_integration && /tmp/test_final_integration
+Hasil: PASS=40 FAIL=0
+Cakupan: load 30 record VALID; calculateScoresInList menyimpan M1/M2/S; hanya VALID masuk ranking; urutan S menurun tie M1 lalu kode; alasan non-VALID ditampilkan; stack LIFO; validasi input menu nonangka/EOF/angka invalid; simpan/muat CSV round-trip; muat gagal tidak merusak list lama.
+
+3) g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g tests/test_final_integration.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp src/action_stack.cpp src/console_input.cpp src/file_handler.cpp src/report.cpp -o /tmp/test_final_integration_asan && ASAN_OPTIONS=detect_leaks=1 /tmp/test_final_integration_asan
+Hasil: PASS=40 FAIL=0; exit 0; tanpa laporan ASan/UBSan/leak.
+
+4) Uji end-to-end aplikasi /tmp/app_k04 dengan input skrip (dataset data/dataset_synthetic.csv, 30 record):
+- menu 6 ringkasan: VALID=30 DATA_INCOMPLETE=0 INVALID=0
+- menu 7 hitung skor: skor M1/M2/S tersimpan
+- menu 8 ranking S menurun: 30 record VALID, menampilkan skor komponen+M1+M2+S dan "Tidak ada record dikeluarkan; seluruh record berstatus VALID."
+- menu 2 cari kode ada/tidak ada: K04-015 ditemukan, K04-999 tidak ditemukan
+- menu 12 cari wilayah ada/tidak ada: Wilayah Fiktif 029 ditemukan, Wilayah Tidak Ada tidak ditemukan
+- menu 9/10/11 urut kode/volume/M1: berjalan (Selection Sort manual)
+- menu 1 tampil semua: traversal menampilkan 30 record
+- menu 3 tambah record VALID (K04-031, Perkotaan Fiktif): "Record ditambahkan. Jumlah node: 31"
+- menu 4 ubah K04-031: "Record diperbarui."
+- menu 2 cari K04-031 setelah ubah: ditemukan
+- menu 5 hapus K04-031: "Record dihapus. Jumlah node: 30"; hapus K04-999: "Record tidak ditemukan."
+- menu 13 riwayat: menampilkan aksi LIFO (termasuk tambah/ubah/hapus/cari)
+- menu 14 simpan ke data/air_bersih_k04.csv: "Simpan BERHASIL ... | record=30"
+- menu 15 muat dari data/air_bersih_k04.csv: "Muat BERHASIL ... | dimuat=30 | VALID=30 | errors=0"
+- menu 16 tampil jejak: "Jejak pemanggilan fungsi ..." ditampilkan
+- input nonangka "abc": "Pilihan tidak valid." (tidak crash/loop)
+- pilihan luar menu "99": "Pilihan di luar menu (1-16). Coba lagi."
+- menu 0: "Keluar. Memori linked list dibersihkan oleh destructor." (exit 0)
+
+Perbaikan selama verifikasi tahap 08:
+- src/console_input.cpp: readLineValue diperbaiki agar hanya mengonsumsi newline sisa (bukan membuang baris berikutnya), sehingga input baris setelah token/angka tidak hilang.
+- src/main.cpp: input wilayah/skenario memakai readLineValue (mendukung spasi, sesuai label dataset "Perkotaan Fiktif/Pinggiran Fiktif/Perdesaan Fiktif") dengan prompt skenario diperjelas.
+
+Catatan:
+- Test integrasi final sudah ada di workspace (tests/test_final_integration.cpp); dijalankan ulang sebagai bukti aktual.
+- Tidak ada commit/push/perubahan visibility/billing/secret.

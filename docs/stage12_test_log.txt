@@ -1,0 +1,113 @@
+Tahap 12 — Dokumentasi, demo, dan audit final
+Tanggal: 2026-12-17
+
+## Artefak dibuat
+
+- README.md
+- docs/technical_report.md
+- docs/demo_guide.md
+- docs/rps_mapping.md
+- docs/audit_final.md
+- docs/stage12_test_log.txt
+- TEST_PARITY.md
+- WEB_DEMO_URL.txt
+- tests/test_parity_vectors.cpp
+- tests/web_parity_check.js
+- web/index.html
+- web/style.css
+- web/app.js
+- docs/index.html
+- docs/style.css
+- docs/app.js
+
+## Artefak diubah
+
+- PROGRESS.md
+
+Tidak ada source algoritma C++17 utama yang diubah pada tahap 12.
+
+## Build dan test C++17
+
+Perintah build app:
+
+g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp src/action_stack.cpp src/console_input.cpp src/file_handler.cpp src/report.cpp -o /tmp/stage12/app
+
+Hasil: APP_BUILD_OK, exit 0, tanpa warning/error.
+
+Hasil test suite aktual:
+
+- tests/test_linked_list.cpp → Ringkasan test: PASS=92 FAIL=0
+- tests/test_sort_search_trace.cpp → Ringkasan test: PASS=34 FAIL=0
+- tests/test_m1.cpp → Ringkasan test M1: PASS=46 FAIL=0
+- tests/test_m2.cpp → Ringkasan test M2: PASS=54 FAIL=0
+- tests/test_final_integration.cpp → Ringkasan test integrasi akhir: PASS=40 FAIL=0
+- ASan/UBSan test_final_integration.cpp → Ringkasan test integrasi akhir: PASS=40 FAIL=0, exit 0, tanpa leak/UB
+- tools/validate_data.cpp pada data/dataset_synthetic.csv → Findings: 0 (FAIL=0), RESULT: PASS
+
+## E2E console
+
+Perintah:
+
+printf '6\n7\n8\n2\nK04-015\n12\nWilayah Fiktif 029\n13\n16\n14\n15\n0\n' | timeout 20s /tmp/stage12/app
+
+Hasil aktual:
+
+- Exit 0.
+- Load awal: Dimuat=30 | errors=0 | VALID=30 | DATA_INCOMPLETE=0 | INVALID=0.
+- Hitung skor: berhasil disimpan; 30 dari 30 record VALID memiliki M1/M2/S.
+- Ranking menampilkan K04-023 sebagai urutan pertama dengan S=67.40.
+- Cari kode K04-015 ditemukan; cari wilayah Wilayah Fiktif 029 ditemukan.
+- Riwayat Stack LIFO menampilkan cari-wilayah lalu cari-kode sebagai dua entri teratas.
+- Jejak menampilkan mainMenu(), calculateM1(), calculateM2(), showRanking(), buildRanking(), selectionSort().
+- Simpan: Simpan BERHASIL data/air_bersih_k04.csv | record=30.
+- Muat: Muat BERHASIL data/air_bersih_k04.csv | dimuat=30 | VALID=30 | errors=0.
+- Keluar bersih lewat menu 0.
+
+## Demo web dan parity
+
+Perintah:
+
+node --check web/app.js
+node tests/web_parity_check.js
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc tests/test_parity_vectors.cpp src/algorithms.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/m1.cpp src/m2.cpp src/scoring.cpp -o /tmp/stage12/test_parity_vectors
+/tmp/stage12/test_parity_vectors
+diff -u /tmp/stage12/cpp_parity.txt /tmp/stage12/js_parity.txt
+
+Hasil aktual:
+
+- NODE_CHECK_OK.
+- Kedua harness: OVERALL PASS.
+- Keluaran C++17 dan JavaScript identik (PARITY_OUTPUT_IDENTICAL).
+- 12 pemeriksaan: 5 vektor numerik, 5 posisi ranking, 2 status.
+- Salinan web di docs/ identik dengan web/ (diff -q tanpa perbedaan).
+
+Perbaikan selama uji: ekspektasi ranking posisi 4–5 awalnya salah di kedua harness. C++17 menghasilkan K04-004 dan K04-020, sesuai laporan tahap 11. Ekspektasi diperbaiki, rumus tidak diubah, lalu seluruh parity dijalankan ulang dan PASS.
+
+## Audit secret
+
+Perintah memakai grep regex untuk pola token GitHub, AWS key, private key, dan pasangan kunci=kata sandi/API/secret. Hasil: SECRET_MATCH_FILES=0, SECRET_MATCH_LINES=0. Token dari gh auth status hanya muncul masked di terminal dan tidak ditulis ke repository.
+
+## Audit free-tier
+
+- Tidak ada package.json, requirements.txt, Pipfile, pyproject.toml, composer.json, file lock, atau .env.
+- Tidak ada CDN, fetch, XMLHttpRequest, localStorage, sessionStorage, backend, database, atau layanan berbayar di web/.
+- Hanya C++17 standard library untuk program utama dan HTML/CSS/JS statis untuk demo.
+
+## Gerbang publikasi
+
+- git remote -v: origin ke https://github.com/sulthon-mcu1/K04-Pemantauan-dan-Distribusi-Air-Bersih.
+- gh auth status: login berhasil pada akun omenzz1101-eng; token masked; tidak dicatat.
+- Persetujuan eksplisit publikasi: belum ada.
+- commit/push/visibility/Pages: tidak dijalankan.
+- Status: PUBLISH_BLOCKED, DEPLOY_BLOCKED, URL NOT VERIFIED.
+
+## Belum selesai / NOT RUN
+
+- Publikasi GitHub Pages dan uji URL tanpa login: NOT RUN / DEPLOY_BLOCKED.
+- Render Mermaid dari tahap 02: NOT RUN (renderer tidak tersedia).
+- Uji klik UI browser nyata: NOT RUN; yang dijalankan adalah eksekusi logika JS via Node.js dan pemeriksaan struktur file statis.
+- Rubrik kategori/ordinal di luar skenario: asumsi terbuka dari tahap sebelumnya.
+
+## Kesimpulan
+
+Bagian dokumentasi, demo lokal, parity, build/test final, dan audit keamanan biaya pada tahap 12 telah dijalankan dengan hasil PASS untuk bukti yang tersedia. Karena persetujuan publikasi dan URL aktif belum ada, acceptance criteria URL demo belum terpenuhi; PROGRESS.md mencatat tahap 12 sebagai FAIL pada bagian publikasi, bukan PASS penuh.

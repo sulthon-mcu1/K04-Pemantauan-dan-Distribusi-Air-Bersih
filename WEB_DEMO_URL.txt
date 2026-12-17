@@ -1,0 +1,7 @@
+STATUS: DEPLOY_BLOCKED / NOT VERIFIED
+URL: NOT VERIFIED
+VERIFIED_WITHOUT_LOGIN: NO
+LOCAL_DEMO: web/index.html
+PAGES_COPY: docs/index.html
+REASON: Belum ada persetujuan eksplisit untuk mempublikasikan repository dan mengaktifkan GitHub Pages. Tidak ada commit, push, perubahan visibility, atau deployment yang dijalankan. URL tidak dibuat atau ditebak.
+NEXT_ACTION: Setelah persetujuan eksplisit dan audit ulang, lakukan commit/push, aktifkan Pages dari folder /docs jika berwenang, tunggu deployment, lalu uji URL tanpa login dan tulis URL nyata di file ini.

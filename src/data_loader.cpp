@@ -34,11 +34,25 @@ std::string trim(const std::string& text) {
 std::vector<std::string> splitCsv(const std::string& line) {
     std::vector<std::string> fields;
     std::string current;
+    bool inQuotes = false;
     for (std::size_t i = 0; i < line.size(); ++i) {
-        char ch = line[i];
-        if (ch == ',') {
+        const char ch = line[i];
+        if (inQuotes) {
+            if (ch == '"') {
+                if (i + 1 < line.size() && line[i + 1] == '"') {
+                    current.push_back('"');
+                    ++i;
+                } else {
+                    inQuotes = false;
+                }
+            } else {
+                current.push_back(ch);
+            }
+        } else if (ch == ',') {
             fields.push_back(current);
             current.clear();
+        } else if (ch == '"') {
+            inQuotes = true;
         } else {
             current.push_back(ch);
         }

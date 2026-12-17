@@ -1,0 +1,36 @@
+Tahap 09 — Stack manual + file handling
+Tanggal: 2026-12-17
+
+Perintah:
+1) Kompilasi aplikasi (setelah perbaikan load transaksional + CSV escaping):
+   g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp src/action_stack.cpp src/console_input.cpp src/file_handler.cpp src/report.cpp -o /tmp/app_k04
+Hasil: COMPILE_OK (exit 0)
+
+2) Test integrasi final (regresi, mencakup stack LIFO, input, save/load round-trip, muat gagal tidak merusak data):
+   g++ -std=c++17 -Wall -Wextra -pedantic tests/test_final_integration.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp src/action_stack.cpp src/console_input.cpp src/file_handler.cpp src/report.cpp -o /tmp/test_final_integration && /tmp/test_final_integration
+Hasil: PASS=40 FAIL=0
+
+3) ASan/UBSan test integrasi final:
+   g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g tests/test_final_integration.cpp ... src/console_input.cpp src/file_handler.cpp src/report.cpp -o /tmp/test_final_integration_asan && ASAN_OPTIONS=detect_leaks=1 /tmp/test_final_integration_asan
+Hasil: PASS=40 FAIL=0, exit 0, tanpa laporan ASan/UBSan/leak
+
+4) Test terarah tahap 09 (/tmp/test_stage09_cases.cpp, dikompilasi lokal sementara):
+   Cakupan: stack kosong isEmpty/peek/pop aman; push/peek/pop LIFO; overflow kapasitas tetap 100 ditolak; muat valid mengganti dataset; muat transactional (ada baris rusak -> error+batalkan, dataset lama tetap); file tidak ditemukan/kosong/header rusak/ID duplikat ditangani; save/load round-trip dengan escaping koma/kutip; error tulis ditangani.
+Hasil: PASS=15 FAIL=0 (normal) dan PASS=15 FAIL=0 (ASan/UBSan, exit 0)
+
+5) E2E menu (/tmp/app_k04, data 30 record):
+   - menu 13 saat kosong: "Stack kosong."
+   - tambah/ubah/hapus K04-031 lalu menu 13: "Riwayat aksi (Stack LIFO manual) — 3 entri" urutan LIFO 1.hapus 2.ubah 3.tambah.
+   - menu 14 simpan: "Simpan BERHASIL: data/air_bersih_k04.csv | record=30"
+   - menu 15 muat: "Muat BERHASIL ... | dimuat=30 | VALID=30 | errors=0"
+   - menu 16 jejak: "Jejak pemanggilan fungsi (log; bukan struktur CallStack tiruan): -> mainMenu()"
+   - simulasi muat file rusak (bad row): "Baris 3: jumlah kolom ..." / "Muat dibatalkan; ditemukan 1 baris/record bermasalah..." / "Dataset aktif tidak diganti (transaksional...)" / "Muat GAGAL; dataset lama tetap dipertahankan." ; dataset aktif awal (30 VALID) tetap dimuat.
+
+Perubahan kode tahap 09:
+- src/file_handler.cpp/hpp path: loadListReplacing dibuat transaksional ketat (tolak commit jika ada errors; jangan ganti dataset aktif); tambah CSV escaping saat save.
+- src/data_loader.cpp: parser CSV mendukung quoted field/escaped quote.
+- src/main.cpp: kondisi sukses muat mensyaratkan errors==0.
+
+Catatan:
+- Test terarah /tmp/test_stage09_cases.cpp adalah harness lokal sementara (tidak ditambahkan ke source control proyek selain log ini).
+- Tidak ada commit/push/secret/billing.

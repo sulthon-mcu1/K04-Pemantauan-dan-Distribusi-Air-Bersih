@@ -14,11 +14,11 @@
 | 05 | `05_sort_search_callstack.md` | PASS | Selection Sort manual, Linear Search ID/wilayah, jejak Call Stack runtime; test 34 PASS, ASan/UBSan exit 0. |
 | 06 | `06_implementasi_m1.md` | PASS | M1 40/35/25%, normalisasi per skenario, kategori eksplisit; test 46 PASS, ASan/UBSan exit 0, regresi 34+92 PASS. |
 | 07 | `07_implementasi_m2.md` | PASS | M2 45/30/25%, defisit turunan, URGENCY/COST, ordinal teruji, `S=0.50M1+0.50M2`; test 54 PASS, ASan/UBSan exit 0, regresi 46+34+92 PASS. |
-| 08 | `08_integrasi_menu_ranking.md` | NOT RUN | Belum dimulai. |
-| 09 | `09_stack_filehandling.md` | NOT RUN | Belum dimulai. |
-| 10 | `10_pengujian.md` | NOT RUN | Belum dimulai. |
-| 11 | `11_validasi_sensitivitas.md` | NOT RUN | Belum dimulai. |
-| 12 | `12_dokumentasi_demo_audit.md` | NOT RUN | Belum dimulai. |
+| 08 | `08_integrasi_menu_ranking.md` | PASS | Integrasi menu+CRUD+M1/M2/S+ranking+search+stack+filehandling+trace terverifikasi; test integrasi final 40 PASS/0 FAIL (normal+ASan/UBSan); E2E menu pada 30 record PASS. |
+| 09 | `09_stack_filehandling.md` | PASS | Stack LIFO manual (array tetap, push/pop/peek/isEmpty/overflow) + riwayat menu terverifikasi; save/load CSV escaping + load transaksional (error/tidak ditemukan/kosong/rusak/duplikat/field kurang ditolak tanpa ganti data aktif) terverifikasi; test integrasi 40 PASS + kasus tahap 09 15 PASS (normal+ASan). |
+| 10 | `10_pengujian.md` | PASS | Clean build C++17 strict + seluruh test suite PASS (linked 92, sort/search/trace 34, M1 46, M2 54, integrasi 40; integrasi ASan/UBSan 40) + kasus terarah 16 PASS; defect minor alasan validasi diperbaiki; web/parity NOT RUN (belum ada). |
+| 11 | `11_validasi_sensitivitas.md` | PASS | Validator C++17 dijalankan pada dataset 30 record: struktur/rentang/ID/kategori/status/defisit konsisten (FAIL=0); statistik+skor+cek normalisasi/max==min; sensitivitas WHAT-IF 2 skenario (baseline tidak diubah). |
+| 12 | `12_dokumentasi_demo_audit.md` | FAIL | Bagian lokal/demo/parity/build/test/audit PASS; acceptance URL Pages belum terpenuhi karena belum ada persetujuan publikasi → `PUBLISH_BLOCKED`/`DEPLOY_BLOCKED`. |
 
 ## Tahap 01 — Analisis kebutuhan dan spesifikasi
 
@@ -167,11 +167,130 @@
 - Masalah belum selesai: rubrik kategori ordinal belum disetujui sehingga pemetaan `0..4` hanya diuji sebagai fungsi, tidak dipakai pada dataset; ranking final menurut `S` masih tahap 08; workbook data dictionary dan render Mermaid tahap 02 tetap terbuka/NOT RUN.
 - Kepatuhan batas: tanpa `std::sort`/`std::find`/`std::list`/`std::stack`; bobot/satuan/arah tidak diubah; presisi internal dipertahankan; tidak ada commit/push; tidak ada secret.
 
-## Tahap 08–12
+## Tahap 08 — Integrasi M1/M2, skor akhir, dan menu
 
-Belum dijalankan. Jangan lanjut sebelum laporan tahap 07 disetujui pengguna.
+- Tanggal: 2026-12-17
+- Status: PASS (kompilasi aplikasi, test integrasi final normal+ASan/UBSan, uji end-to-end menu pada 30 record)
+- File dibuat:
+  - `docs/stage08_test_log.txt` — log aktual kompilasi/test/E2E.
+- File diubah:
+  - `src/console_input.cpp` — `readLineValue` diperbaiki agar hanya mengonsumsi newline sisa (tidak membuang baris input berikutnya setelah token/angka).
+  - `src/main.cpp` — input `wilayah`/`skenario` memakai `readLineValue` (mendukung spasi; skenario sesuai label dataset fiktif) dengan prompt skenario diperjelas.
+  - `PROGRESS.md` — status tahap 08.
+- Perintah yang dijalankan:
+  - `g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp src/action_stack.cpp src/console_input.cpp src/file_handler.cpp src/report.cpp -o /tmp/app_k04`
+  - `g++ -std=c++17 -Wall -Wextra -pedantic tests/test_final_integration.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp src/action_stack.cpp src/console_input.cpp src/file_handler.cpp src/report.cpp -o /tmp/test_final_integration && /tmp/test_final_integration`
+  - `g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g tests/test_final_integration.cpp ... src/console_input.cpp src/file_handler.cpp src/report.cpp -o /tmp/test_final_integration_asan && ASAN_OPTIONS=detect_leaks=1 /tmp/test_final_integration_asan`
+  - uji end-to-end: `timeout 20s /tmp/app_k04 < script` (menu tampil/cari/tambah/ubah/hapus/ringkasan/hitung skor/ranking/urut/cari wilayah/riwayat/simpan/muat/jejak/invalid/EOF/keluar) pada `data/dataset_synthetic.csv` (30 record).
+- Hasil aktual: PASS — kompilasi aplikasi exit 0 tanpa warning/error; test integrasi final `PASS=40 FAIL=0` (normal) dan `PASS=40 FAIL=0` (ASan/UBSan, exit 0, tanpa leak/UB). E2E: muat 30 VALID; skor M1/M2/S dihitung dan disimpan; ranking S menurun menampilkan 30 record VALID dengan komponen+M1+M2+S dan alasan/daftar record non-VALID (kosong karena semua VALID); cari kode/wilayah ada-tidak ada benar; tambah/ubah/hapus berhasil; riwayat LIFO tampil; simpan/muat `data/air_bersih_k04.csv` berhasil (30 record); input nonangka/luar menu ditolak tanpa crash/loop; jejak tampil; keluar bersih.
+- Masalah belum selesai: belum ada tahap 09–12; fitur stack/filehandling/jejak sudah hadir di codebase namun tahap spesifiknya belum dilaporkan terpisah; workbook data dictionary/rubrik ordinal asumsi terbuka; render Mermaid tahap 02 tetap NOT RUN.
+- Kepatuhan batas: tanpa `std::sort`/`std::find`/`std::list`/`std::stack`; formula `S=0.50M1+0.50M2` dan bobot tidak diubah; tanpa commit/push; tanpa secret.
+
+## Tahap 09 — Stack, riwayat, dan file handling
+
+- Tanggal: 2026-12-17
+- Status: PASS (kompilasi, test integrasi regresi normal+ASan, test terarah stack/filehandling normal+ASan, E2E menu)
+- File dibuat:
+  - `docs/stack_filehandling.md` — penjelasan Stack manual, file handling transaksional, dan perbedaan Stack data aplikasi vs Call Stack runtime.
+  - `docs/stage09_test_log.txt` — log bukti aktual.
+- File diubah:
+  - `src/file_handler.cpp` — load dibuat transaksional ketat (commit hanya jika tidak ada error baris/record; dataset aktif tidak diganti saat gagal); save memakai CSV escaping.
+  - `src/data_loader.cpp` — parser CSV mendukung quoted field/escaped quote (konsisten dengan escaping).
+  - `src/main.cpp` — sukses muat mensyaratkan `errors == 0`.
+  - `PROGRESS.md` — status tahap 09.
+- Perintah utama: kompilasi app C++17 strict; test integrasi final normal + ASan/UBSan; test terarah tahap 09 (stack/file cases) normal + ASan/UBSan; E2E menu (riwayat LIFO, simpan/muat, muat file rusak).
+- Hasil aktual: PASS — app compile exit 0; integrasi `PASS=40 FAIL=0` (normal) dan `PASS=40 FAIL=0` (ASan/UBSan, exit 0); kasus tahap 09 `PASS=15 FAIL=0` (normal) dan `PASS=15 FAIL=0` (ASan/UBSan). E2E: stack kosong aman; riwayat LIFO `hapus,ubah,tambah`; simpan/muat `data/air_bersih_k04.csv` 30 record sukses; muat file rusak dibatalkan dengan pesan baris + "Dataset aktif tidak diganti (transaksional...)" dan dataset lama tetap.
+- Masalah belum selesai: tahap 10–12 belum dijalankan; workbook data dictionary/rubrik ordinal masih asumsi terbuka; render Mermaid tahap 02 NOT RUN.
+- Kepatuhan batas: tanpa `std::stack`/`std::list`/`std::sort`/`std::find`; tanpa commit/push; tanpa secret.
+
+## Tahap 10 — Pengujian fungsional dan algoritma
+
+- Tanggal: 2026-12-17
+- Status: PASS (build+test aktual; web/parity NOT RUN)
+- File dibuat:
+  - `docs/test_plan.md` — test plan ID/input/expected/actual/status + ringkasan eksekusi.
+  - `docs/stage10_test_log.txt` — log perintah dan hasil aktual.
+- File diubah:
+  - `src/validation.cpp` — perbaikan minor D10-01: parameter `reason` diisi dari alasan status (sebelumnya kosong saat INVALID/DATA_INCOMPLETE), tanpa ubah formula/bobot/rentang.
+  - `PROGRESS.md` — status tahap 10.
+- Perintah/bukti utama:
+  - Clean build app: `g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp ... src/report.cpp -o /tmp/stage10/app` → PASS (exit 0).
+  - Suite: `test_linked_list` PASS=92 FAIL=0; `test_sort_search_trace` PASS=34 FAIL=0; `test_m1` PASS=46 FAIL=0; `test_m2` PASS=54 FAIL=0; `test_final_integration` PASS=40 FAIL=0.
+  - ASan/UBSan integrasi: PASS=40 FAIL=0, exit 0, tanpa leak/UB.
+  - Cek dataset (read-only): 30 row, 30 ID unik, SYNTHETIC/seed 42, semua VALID, 0 pelanggaran rentang, defisit konsisten, 1 tie sengaja (K04-029/K04-030).
+  - Kasus terarah (`/tmp/stage10_cases.cpp`): PASS=16 FAIL=0 (batas, invalid, incomplete, skenario tak dikenal, duplikat/not-found, fixture bad rows, ranking/tie-break, search).
+- Hasil aktual: PASS untuk cakupan C++17/algoritma/CRUD/validasi/stack/filehandling/ranking yang diuji. Defect D10-01 diperbaiki dan diverifikasi ulang.
+- Belum/NOT RUN: `web/` belum ada → parity browser/demo web NOT RUN (tahap 12); rubrik kategori skor/ordinal selain skenario belum disetujui workbook (asumsi terbuka); tahap 11–12 belum dikerjakan.
+- Kepatuhan batas: tanpa `std::sort`/`std::find`/`std::list`/`std::stack`; formula/bobot tidak diubah; tanpa commit/push/secret.
+
+## Tahap 11 — Validasi data, statistik, dan sensitivitas
+
+- Tanggal: 2026-12-17
+- Status: PASS (validator C++17 dikompilasi dan dijalankan; exit 0)
+- File dibuat:
+  - `tools/validate_data.cpp` — validator C++17 (header/30 record/ID unik/tipe/rentang/kategori/status/seed/origin/defisit), statistik deskriptif, ringkasan skor M1/M2/S, cek normalisasi max==min, korelasi deskriptif sintetis, sensitivitas bobot WHAT-IF.
+  - `docs/validation_report.md` — laporan hasil aktual, temuan, keterbatasan, rekomendasi.
+  - `docs/stage11_test_log.txt` — log perintah/hasil.
+- File diubah:
+  - `PROGRESS.md` — status tahap 11.
+- Perintah/bukti:
+  - `g++ -std=c++17 -Wall -Wextra -pedantic tools/validate_data.cpp src/data_loader.cpp src/linked_list.cpp src/validation.cpp src/m1.cpp src/m2.cpp src/scoring.cpp -o /tmp/validate_data` → BUILD_OK.
+  - `/tmp/validate_data data/dataset_synthetic.csv` → `RESULT: PASS (FAIL=0)`.
+- Hasil aktual (ringkas): 30 row, 30 ID unik, header OK, semua VALID/SYNTHETIC/seed 42, skenario 9/12/9, 0 bad col/type/range/category/status/defisit; loader 30 loaded 0 errors; M1/M2 dihitung OK; statistik+IQR+skor+ranking baseline tercatat; max==min constant cases=0 (guard 50 ada); WHAT-IF WI-A/WI-B menunjukkan perubahan ranking (max move 15/9) tanpa mengubah bobot baseline.
+- Masalah belum selesai: workbook data dictionary/rubrik kategori skor non-skenario belum disetujui (asumsi terbuka); tahap 12 belum dikerjakan.
+- Kepatuhan batas: C++17 only; bobot baseline tidak diubah; tidak ada klaim empiris/kausal/klinis/standar; tanpa commit/push/secret.
+
+## Tahap 12 — Dokumentasi, demo, dan audit final
+
+- Tanggal: 2026-12-17
+- Status: FAIL untuk acceptance akhir karena URL demo publik belum aktif/terverifikasi; semua bagian lokal yang dijalankan PASS.
+- File dibuat:
+  - `README.md` — tujuan, fitur, kebutuhan C++17, build/run di Codespaces, struktur folder, dataset, troubleshooting, dan batasan.
+  - `docs/technical_report.md` — laporan teknis lengkap (masalah, kebutuhan, IPO/flowchart, struktur data, formula, generator, enam RPS, implementasi, test, validasi, keterbatasan).
+  - `docs/demo_guide.md` — panduan demo 8–12 menit untuk build, load 30 data, CRUD, skor, ranking, search, sorting, pointer/linked list, stack, call stack, save/load, dan web.
+  - `docs/rps_mapping.md` — pemetaan enam materi RPS ke file/fungsi/bukti dengan referensi baris.
+  - `docs/audit_final.md` — audit secret, audit free-tier, dan gerbang publikasi.
+  - `docs/stage12_test_log.txt` — bukti perintah/results aktual.
+  - `TEST_PARITY.md` — 5 vektor numerik + 5 ranking + 2 status untuk C++17 vs web; hasil aktual PASS.
+  - `WEB_DEMO_URL.txt` — status jujur `DEPLOY_BLOCKED / NOT VERIFIED`, tanpa URL palsu.
+  - `tests/test_parity_vectors.cpp` dan `tests/web_parity_check.js` — harness parity.
+  - `web/index.html`, `web/style.css`, `web/app.js` — demo statis; salinan identik di `docs/index.html`, `docs/style.css`, `docs/app.js`.
+- File diubah: `PROGRESS.md`. Tidak ada source algoritma C++17 utama yang diubah.
+- Perintah/bukti utama:
+  - App build: `g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp ... src/report.cpp -o /tmp/stage12/app` → APP_BUILD_OK, exit 0, tanpa warning/error.
+  - Suite aktual: linked list `PASS=92 FAIL=0`; sort/search/trace `PASS=34 FAIL=0`; M1 `PASS=46 FAIL=0`; M2 `PASS=54 FAIL=0`; integrasi `PASS=40 FAIL=0`; ASan/UBSan integrasi `PASS=40 FAIL=0` exit 0.
+  - Validator C++17: `tools/validate_data.cpp data/dataset_synthetic.csv` → `Findings: 0 (FAIL=0)`, `RESULT: PASS`.
+  - E2E console: load 30, hitung skor 30/30, ranking K04-023 S=67.40, cari kode/wilayah, riwayat LIFO, jejak call stack, simpan 30, muat 30, keluar → PASS.
+  - Web: `node --check web/app.js` → NODE_CHECK_OK; `node tests/web_parity_check.js` dan harness C++17 → `OVERALL PASS`; `diff -u` keluaran keduanya → PARITY_OUTPUT_IDENTICAL; salinan `docs/` identik dengan `web/`.
+  - Audit secret: 0 file/0 baris cocok dengan pola token GitHub, AWS key, private key, dan assignment kredensial. Tidak ada dependency/package manifest berbayar; tidak ada CDN/fetch/database di web.
+  - Autentikasi: `git remote -v` → repository kelompok; `gh auth status` → login berhasil, token masked; tidak disalin ke repository.
+- Hasil aktual: dokumentasi, demo statis lokal, parity, build/test final, validator, E2E, dan audit keamanan/biaya PASS. Saat uji parity, ekspektasi ranking posisi 4–5 awalnya salah; diperbaiki menjadi K04-004/K04-020 sesuai hasil C++17 dan tahap 11, lalu dijalankan ulang PASS. Rumus tidak diubah.
+- Belum selesai:
+  - Publikasi GitHub Pages, URL aktif, dan uji tanpa login: NOT RUN / `DEPLOY_BLOCKED`.
+  - Persetujuan eksplisit publikasi belum diberikan; tidak ada commit/push, visibility change, atau Pages activation.
+  - Render Mermaid tahap 02 tetap NOT RUN; uji klik browser nyata dan rubrik kategori ordinal di luar skenario tetap terbuka.
+- Kepatuhan batas: Big Pickle/OpenCode saja, tanpa model lain; tanpa biaya/billing; tanpa secret; tanpa `std::sort`/`std::find`/`std::list`/`std::stack` pengganti implementasi manual; bobot dan formula tidak diubah.
 
 ## Status publikasi
 
-- `PUBLISH_BLOCKED` — belum ada persetujuan eksplisit publikasi; belum ada commit/push/Pages.
-- `DEPLOY_BLOCKED` / `WEB_DEMO_URL.txt` — belum dibuat (tahap 12).
+- `PUBLISH_BLOCKED` — belum ada persetujuan eksplisit untuk mempublikasikan repository secara publik; belum ada commit/push; visibility tidak diubah.
+- `DEPLOY_BLOCKED` — GitHub Pages belum diaktifkan/diverifikasi; akun CLI aktif (`omenzz1101-eng`) perlu dipastikan memiliki kewenangan pada remote `sulthon-mcu1/K04-Pemantauan-dan-Distribusi-Air-Bersih`.
+- `WEB_DEMO_URL.txt` — dibuat dengan status `DEPLOY_BLOCKED / NOT VERIFIED`; tidak ada URL palsu.
+- `AUTH` — `gh auth status` berhasil; token hanya masked dan tidak dicatat.
+
+## Server demo web lokal (Codespaces) — 2026-12-17
+
+- Status: PASS (server statis aktif di port 8000; build C++17 dan pemeriksaan parity diulang).
+- Perintah: `cd web && python3 -m http.server 8000 --bind 0.0.0.0` (dijalankan di background),
+  `g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp ... src/report.cpp -o /tmp/app_final_check`,
+  `node tests/web_parity_check.js`.
+- Bukti aktual: `ss -ltnp` menunjukkan listener `0.0.0.0:8000` (python3); `curl` untuk
+  `/index.html`, `/style.css`, `/app.js` → HTTP 200 (7168/3571/26542 byte); app build exit 0
+  tanpa warning; integrasi `PASS=40 FAIL=0`; parity `OVERALL PASS`.
+- Eror saat percobaan: `OSError: [Errno 98] Address already in use` terjadi karena beberapa
+  proses server di-start berurutan pada port yang sama. Penyebab: duplikasi listener, bukan bug
+  aplikasi. Perbaikan: satu listener dipertahankan; curl dan log terakhir menunjukkan 200 OK.
+- Cara buka: Codespaces → Ports → forward 8000 (visibility Public untuk dosen) atau buka
+  `http://localhost:8000/index.html` dari browser lokal dengan port forwarding aktif.
+- Catatan: demo web statis; C++17 tetap implementasi utama. Tidak ada commit/push atau
+  perubahan Pages. `WEB_DEMO_URL.txt` tetap `NOT VERIFIED` sampai publikasi disetujui.

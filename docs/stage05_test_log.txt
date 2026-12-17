@@ -1,0 +1,58 @@
+Log uji tahap 05 — 17 Desember 2026
+Status: PASS
+
+1) Kompilasi dan test fungsional
+Perintah:
+g++ -std=c++17 -Wall -Wextra -pedantic tests/test_sort_search_trace.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp -o tests/test_sort_search_trace && ./tests/test_sort_search_trace
+
+Hasil:
+- Kompilasi exit 0, tanpa warning.
+- Ringkasan test: PASS=34 FAIL=0.
+- Bagian yang diuji: list kosong, satu elemen, urutan terbalik, tukar seluruh record, tie-break S/M1/kode, status VALID/DATA_INCOMPLETE/INVALID, ID ditemukan/tidak ditemukan, wilayah ditemukan/tidak ditemukan, CSV 30 record, urutan call stack.
+
+2) Sanitizer alamat dan UB
+Perintah:
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g tests/test_sort_search_trace.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp -o tests/test_sort_search_trace_asan && ASAN_OPTIONS=detect_leaks=1 ./tests/test_sort_search_trace_asan
+
+Hasil:
+- Kompilasi exit 0, tanpa warning.
+- Ringkasan test: PASS=34 FAIL=0.
+- Exit 0; tidak ada laporan AddressSanitizer, UndefinedBehaviorSanitizer, atau leak.
+
+3) Kompilasi aplikasi console
+Perintah:
+g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp -o app
+
+Hasil:
+- exit 0, tanpa warning.
+
+4) Uji menu aplikasi — search wilayah + jejak
+Perintah:
+printf '12\nWilayah Fiktif 029\n13\n0\n' | ./app
+
+Hasil ringkas:
+- Dimuat=30 | errors=0 | VALID=30 | DATA_INCOMPLETE=0 | INVALID=0.
+- Menu 12 menemukan `K04-029 | Wilayah Fiktif 029 | ... | volume=65000.00 | jarak=0.00`.
+- Menu 13 menampilkan `-> mainMenu()` dan `<- mainMenu()`.
+- Menu 0 keluar dengan linked list dibersihkan destructor.
+
+5) Uji menu aplikasi — sorting + jejak bertingkat
+Input menu: `9`, lalu `13`, lalu `0`.
+
+Hasil ringkas:
+- Menu 9 menghasilkan 30 record VALID terurut menurut kode menaik (`K04-001` sampai `K04-030`).
+- Menu 13 menampilkan jejak:
+-> mainMenu()
+  -> showRanking()
+    -> buildRanking()
+      -> collectValidRecords()
+      <- collectValidRecords()
+      -> selectionSort()
+      <- selectionSort()
+    <- buildRanking()
+  <- showRanking()
+
+Catatan:
+- Jejak di atas berasal dari pemanggilan fungsi C++ nyata; tidak ada struct/kelas `CallStack` buatan.
+- Menu 11 memakai field `S` placeholder; perhitungan bobot/normalisasi sesuai spesifikasi belum diimplementasikan pada tahap 05.
+- Binary `app`, `tests/test_sort_search_trace`, dan `tests/test_sort_search_trace_asan` dihapus setelah log ini dibuat.

@@ -1,0 +1,43 @@
+Tahap 04 — Log kompilasi, eksekusi, dan pengujian (aktual)
+Tanggal: 2026-12-17
+Catatan: output lengkap dataset tidak dicetak ke terminal.
+
+1) Kompilasi aplikasi CRUD
+Perintah: g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp -o app
+Hasil: exit 0; tidak ada warning/error.
+
+2) Kompilasi dan eksekusi test harness
+Perintah: g++ -std=c++17 -Wall -Wextra -pedantic tests/test_linked_list.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp -o tests/test_linked_list && ./tests/test_linked_list
+Hasil: exit 0; ringkasan "Ringkasan test: PASS=92 FAIL=0".
+Cakupan: list kosong, satu node, banyak node, duplikat ID (insert/rename), ID/kode tidak ditemukan,
+delete awal/tengah/akhir via removeFront/removeBack/removeByKode, update + recompute defisit,
+clear/destructor aman, load CSV utama (30 VALID, 0 error), fixture baris rusak, file tidak ada.
+
+3) Fixture CSV baris rusak (tests/fixtures/loader_bad_rows.csv)
+Hasil aktual: loaded=4, errors=5, VALID=1, DATA_INCOMPLETE=2, INVALID=1.
+Log error menyebut Baris 3, 4, 5, 6, 10; baris gagal tidak dimasukkan sebagai record parsial;
+kode duplikat baris 5 ditolak; K04-904 (volume NA) DATA_INCOMPLETE; K04-905 (kualitas 150) INVALID;
+K04-906 (wilayah kosong) DATA_INCOMPLETE.
+
+4) Uji AddressSanitizer + UndefinedBehaviorSanitizer (leak/dangling/double free)
+Perintah: g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g tests/test_linked_list.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp -o tests/test_linked_list_asan && ASAN_OPTIONS=detect_leaks=1 ./tests/test_linked_list_asan
+Hasil: ringkasan test PASS=92 FAIL=0; exit code 0; tidak ada laporan ASan/UBSan/leak.
+
+5) Uji menu aplikasi (input piped)
+Skenario A: `printf '6\n2\nK04-001\n5\nK04-015\n6\n0\n' | ./app`
+Output kunci:
+- Dimuat=30 | errors=0 | VALID=30 | DATA_INCOMPLETE=0 | INVALID=0
+- Jumlah node: 30 | VALID=30 | DATA_INCOMPLETE=0 | INVALID=0
+- Pencarian K04-001 ditemukan (status=VALID)
+- Hapus K04-015 berhasil, jumlah node 29
+- Jumlah node: 29 | VALID=29 | DATA_INCOMPLETE=0 | INVALID=0
+- Keluar; destructor membersihkan linked list.
+Skenario B (tambah, duplikat, ubah, cari, hapus):
+- Tambah X-999 berhasil -> jumlah node 31
+- Tambah X-999 lagi ditolak (kode duplikat)
+- Ubah X-999 berhasil; hasil cari volume=2000.00, kualitas=80.00, kontinuitas=16.00, kebutuhan=2500.00, defisit=500.00, jarak=10.00
+- Hapus X-999 berhasil -> jumlah node 30
+
+6) Kebersihan workspace
+Binary `app`, `tests/test_linked_list`, `tests/test_linked_list_asan` dihapus setelah pengujian.
+Tidak ada commit/push.

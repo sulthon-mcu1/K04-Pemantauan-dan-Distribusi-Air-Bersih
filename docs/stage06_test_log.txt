@@ -1,0 +1,70 @@
+Log uji tahap 06 — 17 Desember 2026
+Status: PASS
+
+1) Test unit M1
+Perintah:
+g++ -std=c++17 -Wall -Wextra -pedantic tests/test_m1.cpp src/m1.cpp src/scoring.cpp src/validation.cpp src/linked_list.cpp src/data_loader.cpp src/algorithms.cpp -o tests/test_m1 && ./tests/test_m1
+
+Hasil:
+- Kompilasi exit 0, tanpa warning.
+- Ringkasan test M1: PASS=46 FAIL=0.
+- Cakupan: bobot 40/35/25 dan total 100%, BENEFIT/COST/URGENCY, min/tengah/maks, max==min, contoh hitung manual 63, mapping kategori skenario, data kosong, tanpa VALID, satu record, dua skenario dengan nilai sama, filter INVALID, integrasi CSV 30 record, tiga grup skenario, presisi internal, dan kembar K04-029/030.
+
+Catatan perbaikan: percobaan kompilasi pertama tanpa `src/algorithms.cpp` gagal pada tautan `collectValidRecords`; perintah final di atas menyertakan source tersebut dan berhasil.
+
+2) Sanitizer M1
+Perintah:
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g tests/test_m1.cpp src/m1.cpp src/scoring.cpp src/validation.cpp src/linked_list.cpp src/data_loader.cpp src/algorithms.cpp -o tests/test_m1_asan && ASAN_OPTIONS=detect_leaks=1 ./tests/test_m1_asan
+
+Hasil:
+- Kompilasi exit 0, tanpa warning.
+- Ringkasan test M1: PASS=46 FAIL=0.
+- Exit 0; tanpa laporan AddressSanitizer, UndefinedBehaviorSanitizer, atau leak.
+
+3) Regresi tahap 05 dengan source M1 aktif
+Perintah:
+g++ -std=c++17 -Wall -Wextra -pedantic tests/test_sort_search_trace.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/scoring.cpp -o tests/test_sort_search_trace && ./tests/test_sort_search_trace
+
+Hasil:
+- Kompilasi exit 0, tanpa warning.
+- Ringkasan test: PASS=34 FAIL=0.
+
+Sanitizer regresi tahap 05:
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g tests/test_sort_search_trace.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/scoring.cpp -o tests/test_sort_search_trace_asan && ASAN_OPTIONS=detect_leaks=1 ./tests/test_sort_search_trace_asan
+
+Hasil: PASS=34 FAIL=0, exit 0, tanpa leak/UB.
+
+4) Regresi tahap 04 karena validasi skenario diperbarui
+Perintah:
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g tests/test_linked_list.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp -o tests/test_linked_list_asan && ASAN_OPTIONS=detect_leaks=1 ./tests/test_linked_list_asan
+
+Hasil:
+- Ringkasan test: PASS=92 FAIL=0, exit 0, tanpa leak/UB.
+- CSV utama tetap 30 record VALID; fixture tetap loaded=4 errors=5 VALID=1 DATA_INCOMPLETE=2 INVALID=1.
+
+5) Aplikasi console
+Perintah:
+g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/scoring.cpp -o app && printf '11\n13\n0\n' | ./app
+
+Hasil:
+- Kompilasi exit 0, tanpa warning.
+- Menu 11 menampilkan 30 record VALID diurutkan menurut M1 menurun.
+- Contoh teratas: `K04-022` dengan `skorVolume=81.86 | skorKualitas=97.59 | skorKontinuitas=100.00 | M1=91.90`.
+- Record kembar `K04-029` dan `K04-030` sama-sama menampilkan `M1=61.38`.
+- Menu 13 menampilkan jejak:
+-> mainMenu()
+  -> showRanking()
+    -> buildRanking()
+      -> collectValidRecords()
+      <- collectValidRecords()
+      -> calculateM1()
+      <- calculateM1()
+      -> selectionSort()
+      <- selectionSort()
+    <- buildRanking()
+  <- showRanking()
+
+Catatan:
+- Skor disimpan tanpa pembulatan; console menampilkan dua desimal.
+- Skor akhir `S` dan M2 belum dihitung pada tahap ini.
+- Binary `app`, `tests/test_m1`, `tests/test_m1_asan`, `tests/test_sort_search_trace`, `tests/test_sort_search_trace_asan`, dan `tests/test_linked_list_asan` dihapus setelah log ini dibuat.

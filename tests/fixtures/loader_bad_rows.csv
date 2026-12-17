@@ -1,0 +1,10 @@
+kode,wilayah_fiktif,skenario_fiktif,volume_air_tersedia_liter_per_hari,indeks_kualitas_air_simulasi,kontinuitas_pasokan_jam_per_hari,kebutuhan_air_penerima_liter_per_hari,defisit_kebutuhan_liter_per_hari,jarak_distribusi_km,status,data_origin,seed
+K04-901,Wilayah Fiktif 901,Perkotaan Fiktif,30000.00,70.00,12.00,40000.00,10000.00,20.00,VALID,SYNTHETIC,42
+K04-902,Wilayah Fiktif 902
+K04-903,Wilayah Fiktif 903,Perkotaan Fiktif,abc,50.00,10.00,20000.00,0.00,10.00,VALID,SYNTHETIC,42
+K04-901,Wilayah Fiktif 901,Perkotaan Fiktif,30000.00,70.00,12.00,40000.00,10000.00,20.00,VALID,SYNTHETIC,42
+K04-904,Wilayah Fiktif 904,Perkotaan Fiktif,31000.00,71.00,13.00,41000.00,10000.00,21.00,VALID,REAL,42
+K04-904,Wilayah Fiktif 904,Perkotaan Fiktif,NA,50.00,10.00,20000.00,,10.00,VALID,SYNTHETIC,42
+K04-905,Wilayah Fiktif 905,Perdesaan Fiktif,30000.00,150.00,12.00,40000.00,10000.00,20.00,VALID,SYNTHETIC,42
+K04-906,,Pinggiran Fiktif,30000.00,70.00,12.00,40000.00,10000.00,20.00,VALID,SYNTHETIC,42
+K04-907,Wilayah Fiktif 907,Perkotaan Fiktif,30000.00,70.00,12.00,40000.00,10000.00,20.00,VALID,SYNTHETIC,seedx

@@ -1,0 +1,46 @@
+Tahap 03 — Log kompilasi, eksekusi, dan validasi (aktual)
+Tanggal: 2026-12-17
+Catatan: output lengkap dataset tidak dicetak ke terminal.
+
+1) Kompilasi
+Perintah: g++ -std=c++17 -Wall -Wextra -pedantic tools/generate_data.cpp -o generate_data
+Hasil: exit code 0; tidak ada warning/error yang dilaporkan.
+
+2) Eksekusi generator (seed default 42)
+Perintah: ./generate_data
+Output:
+Generated synthetic dataset: 30 records
+seed=42
+data_origin=SYNTHETIC
+status=VALID count=30
+output=data/dataset_synthetic.csv
+validation=PASS
+
+3) Validasi struktur CSV
+Perintah: wc -l data/dataset_synthetic.csv
+Output: 31 data/dataset_synthetic.csv  (1 header + 30 baris data)
+Header terdeteksi: kode,wilayah_fiktif,skenario_fiktif,volume_air_tersedia_liter_per_hari,indeks_kualitas_air_simulasi,kontinuitas_pasokan_jam_per_hari,kebutuhan_air_penerima_liter_per_hari,defisit_kebutuhan_liter_per_hari,jarak_distribusi_km,status,data_origin,seed
+Cek kolom metadata/status (awk): data_rows=30 badStatus=0 badOrigin=0 badSeed=0
+Cek ID unik: 30 (sort -u | wc -l)
+Cek rentang dan defisit (awk): range_violations=0 deficit_mismatch=0
+Distribusi skenario: Pinggiran Fiktif 9; Perkotaan Fiktif 12; Perdesaan Fiktif 9
+
+4) Statistik min/max aktual (awk)
+volume 0.00..166061.10
+kualitas 0.00..100.00
+kontinuitas 0.00..24.00
+kebutuhan 0.00..135066.72
+defisit 0.00..85235.02
+jarak 0.00..1000.00
+Twin K04-029: 65000.00 72.50 18.00 82000.00 17000.00 0.00
+Twin K04-030: 65000.00 72.50 18.00 82000.00 17000.00 0.00
+
+5) Reproduksibilitas dan pengaruh seed (sha256sum)
+seed42_first = ce9cb49802bdf3e960c74c5d2f54e46466d2e75cdf52269f5f4f2232be62b6f5
+seed42_second= ce9cb49802bdf3e960c74c5d2f54e46466d2e75cdf52269f5f4f2232be62b6f5 (identik)
+seed43       = e4b22ecb24a0961b9a03f33d7a6870d780b4ea6a61d72ce95f60e5c6a0d3461e (berbeda)
+Dataset akhir dikembalikan ke seed 42.
+
+6) Kebersihan workspace
+Binary build `generate_data` dihapus setelah pengujian; dapat dibangun ulang dengan perintah kompilasi di atas.
+Tidak ada commit/push.

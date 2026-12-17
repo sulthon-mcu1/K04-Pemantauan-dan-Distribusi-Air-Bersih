@@ -1,0 +1,78 @@
+Log uji tahap 07 — 17 Desember 2026
+Status: PASS
+
+1) Test unit M2 dan skor akhir
+Perintah:
+g++ -std=c++17 -Wall -Wextra -pedantic tests/test_m2.cpp src/m1.cpp src/m2.cpp src/scoring.cpp src/validation.cpp src/linked_list.cpp src/data_loader.cpp src/algorithms.cpp -o tests/test_m2 && ./tests/test_m2
+
+Hasil:
+- Kompilasi exit 0, tanpa warning.
+- Ringkasan test M2: PASS=54 FAIL=0.
+- Cakupan: bobot 45/30/25 dan total 100%, bobot akhir 0.50/0.50, defisit turunan dari sumber, NaN untuk data kosong, URGENCY/COST, min/tengah/maks, max==min, contoh hitung manual 64 dan S=67, mapping ordinal 0-4, level tak dikenal, data kosong, tanpa VALID, indikator kosong, jarak di luar rentang, skenario tak dikenal, M1 belum valid, satu record, dua skenario dengan nilai sama, filter INVALID, integrasi CSV 30 record, tiga grup skenario, rentang 0-100, presisi internal, dan kembar K04-029/030.
+
+2) Sanitizer M2
+Perintah:
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g tests/test_m2.cpp src/m1.cpp src/m2.cpp src/scoring.cpp src/validation.cpp src/linked_list.cpp src/data_loader.cpp src/algorithms.cpp -o tests/test_m2_asan && ASAN_OPTIONS=detect_leaks=1 ./tests/test_m2_asan
+
+Hasil:
+- Kompilasi exit 0, tanpa warning.
+- Ringkasan test M2: PASS=54 FAIL=0.
+- Exit 0; tanpa laporan AddressSanitizer, UndefinedBehaviorSanitizer, atau leak.
+
+3) Regresi M1
+Perintah:
+g++ -std=c++17 -Wall -Wextra -pedantic tests/test_m1.cpp src/m1.cpp src/scoring.cpp src/validation.cpp src/linked_list.cpp src/data_loader.cpp src/algorithms.cpp -o tests/test_m1 && ./tests/test_m1
+
+Hasil:
+- Kompilasi exit 0, tanpa warning.
+- Ringkasan test M1: PASS=46 FAIL=0.
+
+4) Regresi sorting/searching/Call Stack dengan M2 aktif
+Perintah normal:
+g++ -std=c++17 -Wall -Wextra -pedantic tests/test_sort_search_trace.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp -o tests/test_sort_search_trace && ./tests/test_sort_search_trace
+
+Hasil: PASS=34 FAIL=0.
+
+Perintah sanitizer:
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g tests/test_sort_search_trace.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp -o tests/test_sort_search_trace_asan && ASAN_OPTIONS=detect_leaks=1 ./tests/test_sort_search_trace_asan
+
+Hasil: PASS=34 FAIL=0, exit 0, tanpa leak/UB.
+
+5) Regresi linked list
+Perintah:
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g tests/test_linked_list.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp -o tests/test_linked_list_asan && ASAN_OPTIONS=detect_leaks=1 ./tests/test_linked_list_asan
+
+Hasil:
+- Ringkasan test: PASS=92 FAIL=0, exit 0, tanpa leak/UB.
+- CSV utama tetap 30 record VALID; fixture tetap loaded=4 errors=5 VALID=1 DATA_INCOMPLETE=2 INVALID=1.
+
+6) Aplikasi console
+Perintah:
+g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/algorithms.cpp src/call_trace.cpp src/linked_list.cpp src/validation.cpp src/data_loader.cpp src/ranking_flow.cpp src/m1.cpp src/m2.cpp src/scoring.cpp -o app && printf '11\n13\n0\n' | ./app
+
+Hasil:
+- Kompilasi exit 0, tanpa warning.
+- Menu 11 menampilkan 30 record VALID dan skor M2/S dua desimal pada baris kedua tiap record.
+- Contoh teratas: `K04-022` dengan `skorKebutuhan=55.60 | skorDefisit=0.00 | skorJarak=36.68 | M2=34.19 | S=63.04`.
+- Contoh dokumen `K04-015`: `skorKebutuhan=90.93 | skorDefisit=100.00 | skorJarak=61.27 | M2=86.23 | S=50.26`.
+- Kembar `K04-029` dan `K04-030` sama-sama menampilkan `M2=37.13 | S=49.26`.
+- Menu 13 menampilkan jejak:
+-> mainMenu()
+  -> showRanking()
+    -> buildRanking()
+      -> collectValidRecords()
+      <- collectValidRecords()
+      -> calculateM1()
+      <- calculateM1()
+      -> calculateM2()
+      <- calculateM2()
+      -> selectionSort()
+      <- selectionSort()
+    <- buildRanking()
+  <- showRanking()
+
+Catatan:
+- Defisit M2 dihitung ulang dari `kebutuhan` dan `volume`; field `defisit` tampilan tidak dipakai sebagai sumber agregasi.
+- Skor disimpan tanpa pembulatan; console menampilkan dua desimal.
+- Ranking final berdasarkan `S` belum diaktifkan; menu 11 masih mengurutkan `M1` sesuai tahap 06.
+- Binary `app`, `tests/test_m1`, `tests/test_m2`, `tests/test_m2_asan`, `tests/test_sort_search_trace`, `tests/test_sort_search_trace_asan`, dan `tests/test_linked_list_asan` dihapus setelah log ini dibuat.
